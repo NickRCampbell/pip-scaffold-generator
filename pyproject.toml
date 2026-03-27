@@ -1,0 +1,201 @@
+# PEP 517 / PEP 518 - Modern Python Project Configuration
+# https://peps.python.org/pep-0517/
+# https://peps.python.org/pep-0518/
+
+[build-system]
+requires = ["setuptools>=68.0", "setuptools-scm>=8.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# === Project Metadata (PEP 621) ===
+# https://peps.python.org/pep-0621/
+[project]
+name = "pip-scaffold-generator"
+dynamic = ["version"]  # Version from setuptools-scm (git tags)
+description = "PEP 517/518 compliant Python package scaffold generator"
+readme = "README_SCAFFOLD.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "NickRCampbell", email = "admin@github.com"}
+]
+maintainers = [
+    {name = "NickRCampbell", email = "admin@github.com"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+keywords = ["development", "tools", "package"]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.15.0",
+    "black>=24.0",
+    "mypy>=1.0",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "tox>=4.0",
+]
+docs = [
+    "sphinx>=7.0",
+    "sphinx-rtd-theme>=2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/NickRCampbell/pip-scaffold-generator"
+Documentation = "https://github.com/NickRCampbell/pip-scaffold-generator#readme"
+Repository = "https://github.com/NickRCampbell/pip-scaffold-generator.git"
+"Bug Tracker" = "https://github.com/NickRCampbell/pip-scaffold-generator/issues"
+
+[project.scripts]
+scaffold-gen = "pip_scaffold_generator.cli:main"
+
+# === Setuptools Configuration ===
+[tool.setuptools]
+where = ["src"]
+
+[tool.setuptools.packages]
+find = {where = ["src"]}
+
+[tool.setuptools.dynamic]
+version = {attr = "pip_scaffold_generator.__version__"}
+
+# === Version Management (PEP 440) ===
+# https://peps.python.org/pep-0440/
+[tool.setuptools_scm]
+write_to = "src/_version.py"
+version_scheme = "post-release"
+tag_regex = "^v?(?P<version>[vV]?\\d+(?:\\.\\d+)*(?:[._-]?(?:alpha|beta|rc|post|dev)\\d*)?)"
+
+# === Ruff Configuration (PEP 8 / Modern Linting) ===
+# https://peps.python.org/pep-0008/
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+respect-gitignore = true
+
+[tool.ruff.lint]
+select = [
+    "E",      "W",      "F",      "I",      "PL",
+    "PIE",    "PT",     "Q",      "RSE",    "RET",
+    "SIM",    "TCH",    "PTH",    "TD",     "FBT",
+    "B",      "A",      "COM",    "C4",     "ISC",
+    "LOG",    "RUF",    "UP",     "D",      "C90",
+]
+ignore = [
+    "E501",   "E225",   "D100",   "D101",   "D102",
+    "D103",   "D105",   "D107",   "F841",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-length = 100
+
+[tool.ruff.lint.isort]
+profile = "black"
+known-first-party = ["pip_scaffold_generator"]
+
+# === Black Configuration (PEP 8 Formatter) ===
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# === isort Configuration (PEP 3 - Import Statement Organization) ===
+[tool.isort]
+profile = "black"
+line_length = 100
+target_version = "py312"
+known_first_party = ["pip_scaffold_generator"]
+
+# === MyPy Configuration (PEP 484 - Type Hints) ===
+# https://peps.python.org/pep-0484/
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+strict = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+plugins = []
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true
+
+# === PyTest Configuration (Testing) ===
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+pythonpath = ["src"]
+addopts = [
+    "--cov=src",
+    "--cov-report=html",
+    "--cov-report=term-missing",
+    "-v",
+    "--strict-markers",
+]
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks tests as integration",
+]
+
+# === Coverage Configuration (PEP 441) ===
+[tool.coverage.run]
+source = ["src"]
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+skip_covered = false
+
+# === Towncrier Configuration (Changelog) ===
+# https://towncrier.readthedocs.io/
+[tool.towncrier]
+package = "src"
+package_dir = "."
+filename = "docs/changelog.rst"
+directory = "changelog"
+title_format = "{name} {version} ({project_date})"
+template = "changelog/.template.rst"
+fragment_types = [
+    {directory = "feature", name = "Features", showcontent = true},
+    {directory = "bugfix", name = "Bugfixes", showcontent = true},
+    {directory = "doc", name = "Documentation", showcontent = true},
+    {directory = "removal", name = "Deprecations and Removals", showcontent = true},
+]
